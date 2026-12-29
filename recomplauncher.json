@@ -1,0 +1,227 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Dungeon Defenders Recompiled",
+  "repo": "Justeeno13/dundef-recomp",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Game File",
+      "formats": [
+        {
+          "type": "file"
+        }
+      ]
+    },
+    {
+      "id": "update",
+      "label": "Title Update",
+      "role": "update",
+      "formats": [
+        {
+          "type": "file"
+        }
+      ]
+    },
+    {
+      "id": "dlc1",
+      "label": "Quest for the Lost Eternia Shards Part 1",
+      "role": "dlc",
+      "optional": true,
+      "formats": [
+        {
+          "type": "file"
+        }
+      ]
+    },
+    {
+      "id": "dlc2",
+      "label": "Quest for the Lost Eternia Shards Part 2",
+      "role": "dlc",
+      "optional": true,
+      "formats": [
+        {
+          "type": "file"
+        }
+      ]
+    },
+    {
+      "id": "dlc3",
+      "label": "Quest for the Lost Eternia Shards Part 3",
+      "role": "dlc",
+      "optional": true,
+      "formats": [
+        {
+          "type": "file"
+        }
+      ]
+    },
+    {
+      "id": "dlc4",
+      "label": "Quest for the Lost Eternia Shards Part 4",
+      "role": "dlc",
+      "optional": true,
+      "formats": [
+        {
+          "type": "file"
+        }
+      ]
+    }
+  ],
+  "prepare": {
+    "program": [
+      "dundef_setup.exe"
+    ],
+    "label": "Unpacking your game files",
+    "timeout": 1800,
+    "args": [
+      "--game={input:game}",
+      "--update={input:update}",
+      "--dlc={input:dlc1}",
+      "--dlc={input:dlc2}",
+      "--dlc={input:dlc3}",
+      "--dlc={input:dlc4}",
+      "--game-out={install}/game",
+      "--update-out={install}/update",
+      "--dlc-out={documents}/DunDef Recomp/0000000000000000/58410B6D/00000002"
+    ],
+    "done": [
+      "{install}/game/default.xex",
+      "{install}/update/default.xexp"
+    ]
+  },
+  "start": {
+    "program": [
+      "dundef.exe"
+    ],
+    "args": [
+      "--title.game_root={install}/game",
+      "--title.update_root={install}/update",
+      "--user_data_root={documents}/DunDef Recomp",
+      "--kernel.license_mask=1"
+    ]
+  },
+  "saves": [
+    "{documents}/DunDef Recomp/B13EBABEBABEBABE"
+  ],
+  "settings": [
+    {
+      "id": "resolution",
+      "label": "Resolution",
+      "in": "args",
+      "choices": [
+        {
+          "label": "720p (original)",
+          "args": [
+            "--gpu.resolution_scale_x=1",
+            "--gpu.resolution_scale_y=1"
+          ]
+        },
+        {
+          "label": "1440p",
+          "args": [
+            "--gpu.resolution_scale_x=2",
+            "--gpu.resolution_scale_y=2"
+          ]
+        },
+        {
+          "label": "4K",
+          "args": [
+            "--gpu.resolution_scale_x=3",
+            "--gpu.resolution_scale_y=3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "framerate",
+      "label": "Frame rate",
+      "in": "args",
+      "choices": [
+        {
+          "label": "Standard",
+          "args": [
+            "--gpu.vblank_rate=0"
+          ]
+        },
+        {
+          "label": "High (experimental)",
+          "args": [
+            "--gpu.vblank_rate=120"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "display",
+      "label": "Display",
+      "in": "args",
+      "choices": [
+        {
+          "label": "Fullscreen",
+          "args": [
+            "--ui.fullscreen=true"
+          ]
+        },
+        {
+          "label": "Windowed",
+          "args": [
+            "--ui.fullscreen=false"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "controls",
+      "label": "Controls",
+      "in": "args",
+      "choices": [
+        {
+          "label": "Controller",
+          "args": [
+            "--hid.mnk_mode=false",
+            "--hid.mnk_mouse=false"
+          ]
+        },
+        {
+          "label": "Keyboard and mouse",
+          "args": [
+            "--hid.mnk_mode=true",
+            "--hid.mnk_mouse=true"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mouse",
+      "label": "Mouse speed",
+      "in": "args",
+      "choices": [
+        {
+          "label": "Normal",
+          "args": [
+            "--hid.mnk_sensitivity=1.0"
+          ]
+        },
+        {
+          "label": "Slow",
+          "args": [
+            "--hid.mnk_sensitivity=0.5"
+          ]
+        },
+        {
+          "label": "Fast",
+          "args": [
+            "--hid.mnk_sensitivity=2.0"
+          ]
+        },
+        {
+          "label": "Very fast",
+          "args": [
+            "--hid.mnk_sensitivity=3.5"
+          ]
+        }
+      ]
+    }
+  ]
+}
