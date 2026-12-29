@@ -1,0 +1,9 @@
+assets/
+update/
+generated/
+out/
+saves/
+logs/
+*.xex
+*.xexp
+*.log
