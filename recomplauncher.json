@@ -83,7 +83,7 @@
       "--dlc={input:dlc4}",
       "--game-out={install}/game",
       "--update-out={install}/update",
-      "--dlc-out={documents}/DunDef Recomp/0000000000000000/58410B6D/00000002"
+      "--dlc-out={data}/saves/0000000000000000/58410B6D/00000002"
     ],
     "done": [
       "{install}/game/default.xex",
@@ -97,12 +97,12 @@
     "args": [
       "--title.game_root={install}/game",
       "--title.update_root={install}/update",
-      "--user_data_root={documents}/DunDef Recomp",
+      "--user_data_root={data}/saves",
       "--kernel.license_mask=1"
     ]
   },
   "saves": [
-    "{documents}/DunDef Recomp/B13EBABEBABEBABE"
+    "{data}/saves/B13EBABEBABEBABE"
   ],
   "settings": [
     {

@@ -120,16 +120,6 @@ def find_update(picked):
     return found[0]
 
 
-def documents_folder():
-    """The real Documents folder, even when OneDrive has moved it."""
-    if os.name != "nt":
-        return os.path.expanduser("~/Documents")
-    import ctypes
-    buf = ctypes.create_unicode_buffer(260)
-    ctypes.windll.shell32.SHGetFolderPathW(None, 5, None, 0, buf)
-    return buf.value
-
-
 def wizard():
     """Double-click setup: ask for the files and use the launcher's folder layout."""
     import tkinter
@@ -137,7 +127,7 @@ def wizard():
     window = tkinter.Tk()
     window.withdraw()
     install = os.path.dirname(os.path.abspath(sys.executable if getattr(sys, "frozen", False) else __file__))
-    saves = os.path.join(documents_folder(), "DunDef Recomp")
+    saves = os.path.join(install, "saves")
     game = filedialog.askopenfilename(title="Choose your game file")
     if not game:
         return
@@ -159,7 +149,7 @@ def wizard():
             bat.write('@echo off\nchcp 65001 >nul\ncd /d "%~dp0"\n'
                       'start "" dundef.exe "--title.game_root=%~dp0game" '
                       '"--title.update_root=%~dp0update" '
-                      f'"--user_data_root={saves}" "--kernel.license_mask=1"\n')
+                      '"--user_data_root=%~dp0saves" "--kernel.license_mask=1"\n')
         messagebox.showinfo("DunDef Recomp", 'Setup finished. Start the game with "Play DunDef.bat".')
     except (ValueError, OSError) as error:
         messagebox.showerror("DunDef Recomp", str(error))
