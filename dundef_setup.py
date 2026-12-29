@@ -100,18 +100,39 @@ class Package:
                     left -= size
 
 
+def find_update(picked):
+    """Looks for the title update next to the files the player picked."""
+    found = []
+    for folder in dict.fromkeys(os.path.dirname(os.path.abspath(p)) for p in picked):
+        for name in os.listdir(folder):
+            path = os.path.join(folder, name)
+            if not os.path.isfile(path):
+                continue
+            try:
+                Package(path, UPDATE, "Title update").f.close()
+            except (ValueError, OSError):
+                continue
+            found.append(path)
+    if not found:
+        raise ValueError("Title update not found: put it in the same folder as your game file")
+    if len(found) > 1:
+        raise ValueError("More than one title update found: keep only one beside your game file")
+    return found[0]
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--game", required=True)
-    p.add_argument("--update", required=True)
+    p.add_argument("--update")
     p.add_argument("--dlc", action="append", default=[])
     p.add_argument("--game-out", required=True)
     p.add_argument("--update-out", required=True)
     p.add_argument("--dlc-out", required=True)
     a = p.parse_args()
 
+    update = a.update or find_update([a.game] + a.dlc)
     jobs = [(a.game, ARCADE, "Game file", a.game_out),
-            (a.update, UPDATE, "Title update", a.update_out)]
+            (update, UPDATE, "Title update", a.update_out)]
     for n, path in enumerate(a.dlc, 1):
         jobs.append((path, DLC, f"DLC file {n}",
                      os.path.join(a.dlc_out, os.path.basename(path))))
