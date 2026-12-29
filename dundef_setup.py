@@ -120,7 +120,52 @@ def find_update(picked):
     return found[0]
 
 
-def main():
+def documents_folder():
+    """The real Documents folder, even when OneDrive has moved it."""
+    if os.name != "nt":
+        return os.path.expanduser("~/Documents")
+    import ctypes
+    buf = ctypes.create_unicode_buffer(260)
+    ctypes.windll.shell32.SHGetFolderPathW(None, 5, None, 0, buf)
+    return buf.value
+
+
+def wizard():
+    """Double-click setup: ask for the files and use the launcher's folder layout."""
+    import tkinter
+    from tkinter import filedialog, messagebox
+    window = tkinter.Tk()
+    window.withdraw()
+    install = os.path.dirname(os.path.abspath(sys.executable if getattr(sys, "frozen", False) else __file__))
+    saves = os.path.join(documents_folder(), "DunDef Recomp")
+    game = filedialog.askopenfilename(title="Choose your game file")
+    if not game:
+        return
+    dlc = list(filedialog.askopenfilenames(title="Choose your DLC files (select all 4 together)"))
+    try:
+        try:
+            update = find_update([game] + dlc)
+        except ValueError:
+            update = filedialog.askopenfilename(title="Choose your title update file")
+            if not update:
+                return
+        args = [f"--game={game}", f"--update={update}",
+                f"--game-out={os.path.join(install, 'game')}",
+                f"--update-out={os.path.join(install, 'update')}",
+                f"--dlc-out={os.path.join(saves, '0000000000000000', '58410B6D', '00000002')}"]
+        main(args + [f"--dlc={path}" for path in dlc])
+        play = os.path.join(install, "Play DunDef.bat")
+        with open(play, "w", encoding="utf-8") as bat:
+            bat.write('@echo off\nchcp 65001 >nul\ncd /d "%~dp0"\n'
+                      'start "" dundef.exe "--title.game_root=%~dp0game" '
+                      '"--title.update_root=%~dp0update" '
+                      f'"--user_data_root={saves}" "--kernel.license_mask=1"\n')
+        messagebox.showinfo("DunDef Recomp", 'Setup finished. Start the game with "Play DunDef.bat".')
+    except (ValueError, OSError) as error:
+        messagebox.showerror("DunDef Recomp", str(error))
+
+
+def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--game", required=True)
     p.add_argument("--update")
@@ -128,7 +173,8 @@ def main():
     p.add_argument("--game-out", required=True)
     p.add_argument("--update-out", required=True)
     p.add_argument("--dlc-out", required=True)
-    a = p.parse_args()
+    a = p.parse_args(argv)
+    a.dlc = [path for path in a.dlc if path]  # skipped DLC boxes
 
     update = a.update or find_update([a.game] + a.dlc)
     jobs = [(a.game, ARCADE, "Game file", a.game_out),
@@ -152,7 +198,10 @@ def main():
 
 if __name__ == "__main__":
     try:
-        main()
+        if len(sys.argv) == 1:
+            wizard()
+        else:
+            main()
     except (ValueError, OSError) as error:
         print(error, flush=True)
         sys.exit(1)
