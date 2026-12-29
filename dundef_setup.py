@@ -1,5 +1,5 @@
 """Unpacks the player's Xbox 360 packages for DunDef Recomp. No game data inside."""
-import argparse, os, struct, sys
+import argparse, os, shutil, struct, sys
 
 TITLE_ID = 0x58410B6D
 ARCADE, DLC, UPDATE = 0x000D0000, 0x00000002, 0x000B0000
@@ -121,6 +121,11 @@ def main():
     for n, (package, what, dst) in enumerate(opened):
         print(f"progress {n / len(opened):.2f} Unpacking {what}", flush=True)
         package.extract(dst)
+    # The game only starts with the update's patch beside default.xex.
+    patch = os.path.join(a.update_out, "default.xexp")
+    if not os.path.isfile(patch):
+        raise ValueError("Title update: default.xexp is missing")
+    shutil.copyfile(patch, os.path.join(a.game_out, "default.xexp"))
     print("progress 1 Done", flush=True)
 
 
