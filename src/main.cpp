@@ -1,4 +1,4 @@
-﻿// dundef - ReXGlue Recompiled Project
+// dundef - ReXGlue Recompiled Project
 // Adds a Dungeon Defenders styled options menu. Press F1 in game. F10 opens the online Guide.
 
 #include <array>
@@ -565,6 +565,15 @@ class DundefApp : public rex::app::TitleApp {
     watcher_ = std::make_unique<GuideWatcher>(GetUI());
     watcher_guard_ = GetUI().AddDialog(*watcher_);
     return rex::Ok();
+  }
+
+  void OnTitleExit(rex::kernel::TitleExitReason reason) override {
+    using Reason = rex::kernel::TitleExitReason;
+    if (reason == Reason::kNormalExit || reason == Reason::kHardExit) {
+      rex::app::RequestShutdown(0);
+    } else {
+      TitleApp::OnTitleExit(reason);
+    }
   }
 
   void OnShutdown() override {
