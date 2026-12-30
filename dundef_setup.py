@@ -1,5 +1,5 @@
 """Unpacks the player's Xbox 360 packages for DunDef Recomp. No game data inside."""
-import argparse, os, shutil, struct, sys
+import argparse, os, shutil, struct, subprocess, sys
 
 TITLE_ID = 0x58410B6D
 ARCADE, DLC, UPDATE = 0x000D0000, 0x00000002, 0x000B0000
@@ -120,6 +120,16 @@ def find_update(picked):
     return found[0]
 
 
+def play():
+    """Starts the game with the folders double-click setup made."""
+    install = os.path.dirname(os.path.abspath(sys.executable))
+    subprocess.Popen([os.path.join(install, "dundef.exe"),
+                      f"--title.game_root={os.path.join(install, 'game')}",
+                      f"--title.update_root={os.path.join(install, 'update')}",
+                      f"--user_data_root={os.path.join(install, 'saves')}",
+                      "--kernel.license_mask=1"], cwd=install)
+
+
 def wizard():
     """Double-click setup: ask for the files and use the launcher's folder layout."""
     import tkinter
@@ -144,13 +154,10 @@ def wizard():
                 f"--update-out={os.path.join(install, 'update')}",
                 f"--dlc-out={os.path.join(saves, '0000000000000000', '58410B6D', '00000002')}"]
         main(args + [f"--dlc={path}" for path in dlc])
-        play = os.path.join(install, "Play DunDef.bat")
-        with open(play, "w", encoding="utf-8") as bat:
-            bat.write('@echo off\nchcp 65001 >nul\ncd /d "%~dp0"\n'
-                      'start "" dundef.exe "--title.game_root=%~dp0game" '
-                      '"--title.update_root=%~dp0update" '
-                      '"--user_data_root=%~dp0saves" "--kernel.license_mask=1"\n')
-        messagebox.showinfo("DunDef Recomp", 'Setup finished. Start the game with "Play DunDef.bat".')
+        # A copy of this program under a "Play" name starts the game (see play()).
+        if getattr(sys, "frozen", False):
+            shutil.copyfile(sys.executable, os.path.join(install, "Play DunDef.exe"))
+        messagebox.showinfo("DunDef Recomp", 'Setup finished. Start the game with "Play DunDef.exe".')
     except (ValueError, OSError) as error:
         messagebox.showerror("DunDef Recomp", str(error))
 
@@ -188,7 +195,9 @@ def main(argv=None):
 
 if __name__ == "__main__":
     try:
-        if len(sys.argv) == 1:
+        if os.path.basename(sys.executable).lower().startswith("play"):
+            play()
+        elif len(sys.argv) == 1:
             wizard()
         else:
             main()
