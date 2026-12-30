@@ -1,4 +1,4 @@
-// dundef - ReXGlue Recompiled Project
+﻿// dundef - ReXGlue Recompiled Project
 // Adds a Dungeon Defenders styled options menu. Press F1 in game. F10 opens the online Guide.
 
 #include <array>
@@ -559,6 +559,7 @@ class DundefApp : public rex::app::TitleApp {
     // Installed last so it draws on top of the options menu.
     rexglue_guide::Config guide;
     guide.title_name = "Dungeon Defenders";
+    guide.build = "v1.0.8";
     guide.on_quit = [] { rex::app::RequestShutdown(0); };
     rexglue_guide::Install(GetUI(), std::move(guide));
 
