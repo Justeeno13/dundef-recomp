@@ -260,11 +260,15 @@ uint32_t WriteStats(const uint8_t* buf) {
     }
     if (!list.empty()) out.push_back({{"id", view_id}, {"columns", std::move(list)}});
   }
+  RG_INFO("RexLiveless: XSessionWriteStats has {} view(s), {} to post", num_views, out.size());
   if (out.empty()) return kSuccess;
   json body = {{"title_id", HexId(RunningTitleId(), 8)}, {"build", live::Build()}, {"views", std::move(out)}};
   std::thread([body = std::move(body)] {
     const auto r = Api("/api/leaderboards/write", body);
-    if (r.status == 200) return;
+    if (r.status == 200) {
+      RG_INFO("RexLiveless: server accepted the stats");
+      return;
+    }
     // Refused (an old build, too many posts): the title was already told it
     // worked, so the player hears why from the Guide.
     std::string why;
@@ -449,7 +453,9 @@ std::string Gamertag(const LiveSnapshot& s, uint64_t xuid) {
 // checked the buffer is big enough for every player having a row. Players
 // without one come back unranked with empty columns.
 uint32_t ReadStats(const uint8_t* buf) {
-  const uint32_t title_id = Load32(buf);
+  const uint32_t asked_title = Load32(buf);
+  const uint32_t title_id = asked_title ? asked_title : RunningTitleId();
+  RG_INFO("RexLiveless: stats read requested, title {:08X}", asked_title);
   const uint32_t num_xuids = std::min<uint32_t>(Load32(buf + 4), 100);
   const uint8_t* xuids = At(Load32(buf + 8));
   const auto specs = ReadSpecs(Load32(buf + 16), Load32(buf + 12));
@@ -500,6 +506,7 @@ class StatsEnumerator : public enumerator::Enumerator {
     std::memset(buffer_data, 0, size_);
     const uint32_t rows = WriteResults(buffer_ptr, size_, specs_, Read(query_));
     if (written_count) *written_count = rows;
+    RG_INFO("RexLiveless: stats enumerator returned {} row(s)", rows);
     return kSuccess;
   }
 
@@ -586,7 +593,9 @@ extern "C" REX_FUNC(__imp__XamUserCreateStatsEnumerator) {
   uint8_t* size_out = At(ctx.r9.u32);
   uint8_t* handle_out = At(ctx.r10.u32);
   if (!s.signed_in || !handle_out) return CallOriginal("__imp__XamUserCreateStatsEnumerator", ctx, base);
-  const uint32_t title_id = ctx.r3.u32, kind = ctx.r4.u32;
+  const uint32_t asked_title = ctx.r3.u32, kind = ctx.r4.u32;
+  const uint32_t title_id = asked_title ? asked_title : RunningTitleId();
+  RG_INFO("RexLiveless: stats enumerator, title {:08X} kind {} rows {} views {}", asked_title, kind, ctx.r6.u32, ctx.r7.u32);
   const uint64_t pivot = ctx.r5.u64;
   const uint32_t num_rows = std::min<uint32_t>(ctx.r6.u32, 100);
   auto specs = ReadSpecs(ctx.r8.u32, ctx.r7.u32);
