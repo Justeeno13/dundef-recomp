@@ -559,7 +559,7 @@ class DundefApp : public rex::app::TitleApp {
     // Installed last so it draws on top of the options menu.
     rexglue_guide::Config guide;
     guide.title_name = "Dungeon Defenders";
-    guide.build = "v1.0.8";
+    guide.build = "v1.0.9";
     guide.on_quit = [] { rex::app::RequestShutdown(0); };
     rexglue_guide::Install(GetUI(), std::move(guide));
 
